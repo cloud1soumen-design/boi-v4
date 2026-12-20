@@ -3062,9 +3062,9 @@ function openTools(){
  sheet.style.display='flex';
  out.innerHTML=`<b>☰ বই-সরঞ্জাম</b><div class="tg" style="margin-top:6px">
  <button id="tsr">🔍 বইয়ে খুঁজুন</button><button id="ttc">📑 সূচিপত্র</button><button id="tbm">🔖 বুকমার্ক</button><button id="thl">🖍 হাইলাইট ও নোট</button>
- <button id="ttt">🎧 শুনুন</button><button id="tgl">📚 শব্দকোষ তালিকা</button><button id="tex">📤 রপ্তানি</button><button id="til">⇆ বাক্য-পাশাপাশি: ${ilOn?'চালু':'বন্ধ'}</button><button id="trs">Aa পড়ার ধরন</button><button id="tpl">🔒 পাতা লক</button><button id="tsy">🔄 সিঙ্ক রিপোর্ট</button><button id="ttr">🔎 পরিভাষা সামঞ্জস্য</button><button id="tin">📲 ইনস্টল পরীক্ষা</button><button id="tlk">🔗 লিংক থেকে বই</button><button id="tpt">📝 লেখা পেস্ট করে বই</button></div><div style="font-size:11px;color:var(--mut);margin-top:6px">সংস্করণ ${APPV}</div>`;
+ <button id="ttt">🎧 শুনুন</button><button id="tgl">📚 শব্দকোষ তালিকা</button><button id="tex">📤 রপ্তানি</button><button id="til">⇆ বাক্য-পাশাপাশি: ${ilOn?'চালু':'বন্ধ'}</button><button id="trs">Aa পড়ার ধরন</button><button id="tpl">🔒 পাতা লক</button><button id="tsy">🔄 সিঙ্ক রিপোর্ট</button><button id="ttr">🔎 পরিভাষা সামঞ্জস্য</button><button id="tin">📲 ইনস্টল পরীক্ষা</button><button id="teta">⏱ শোনার সময়</button><button id="tlk">🔗 লিংক থেকে বই</button><button id="tpt">📝 লেখা পেস্ট করে বই</button></div><div style="font-size:11px;color:var(--mut);margin-top:6px">সংস্করণ ${APPV}</div>`;
  $('#tsr').onclick=openSearch;$('#ttc').onclick=openTOC;$('#tbm').onclick=openBM;$('#thl').onclick=openHL;$('#ttt').onclick=()=>{sheet.style.display='none';ttsStart(0)};
- $('#tgl').onclick=()=>openGL();$('#tex').onclick=openExport;$('#trs').onclick=openRS;$('#tpl').onclick=openPL;$('#tsy').onclick=openSync;$('#ttr').onclick=openTR;$('#tin').onclick=openInstall;$('#tlk').onclick=()=>askLink();$('#tpt').onclick=()=>askPaste();
+ $('#tgl').onclick=()=>openGL();$('#tex').onclick=openExport;$('#trs').onclick=openRS;$('#tpl').onclick=openPL;$('#tsy').onclick=openSync;$('#ttr').onclick=openTR;$('#tin').onclick=openInstall;$('#teta').onclick=ttsEtaSheet;$('#tlk').onclick=()=>askLink();$('#tpt').onclick=()=>askPaste();
  $('#til').onclick=()=>{setIL(!ilOn);openTools()};
 }
 $('#sm').onclick=openRS;$('#lg').onclick=openTools;
@@ -3225,7 +3225,7 @@ function openHL(){
 
 // ---- শোনা (TTS)
 let ttsOn=false,ttsI=0,ttsRate=+(ls.get('ttsr')||1),ttsAuto=ls.get('ttsa')==='1',ttsPaused=false,ttsHeld=null;
-let ttsPitch=+(ls.get('ttsp')||1),ttsGapLv=+(ls.get('ttsg')||1),ttsEn=ls.get('ttse')!=='0',ttsBr=ls.get('ttsbr')!=='0',ttsNW=ls.get('ttsnw')!=='0',ttsPunc=ls.get('ttspn')!=='0',ttsHl=ls.get('ttshl')||'sw',ttsExact=ls.get('ttsex')==='1',ttsGapCustom=(()=>{try{const o=JSON.parse(ls.get('ttsgp')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}})(),ttsCur=null,ttsHum=ls.get('ttshm')!=='0',ttsGen=0,ttsKeep=[],ttsSetOpen=false;
+let ttsPitch=+(ls.get('ttsp')||1),ttsGapLv=+(ls.get('ttsg')||1),ttsEn=ls.get('ttse')!=='0',ttsBr=ls.get('ttsbr')!=='0',ttsNW=ls.get('ttsnw')!=='0',ttsPunc=ls.get('ttspn')!=='0',ttsHl=ls.get('ttshl')||'sw',ttsExact=ls.get('ttsex')==='1',ttsGapCustom=(()=>{try{const o=JSON.parse(ls.get('ttsgp')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}})(),ttsCur=null,ttsRatio=(+ls.get('ttsratio')||1),ttsCps1=(+ls.get('ttscps')||14),ttsLat=0,ttsCalN=0,ttsLens={},ttsEtaT=null,ttsMeasuring=false,ttsMeasProg='',ttsHum=ls.get('ttshm')!=='0',ttsGen=0,ttsKeep=[],ttsSetOpen=false;
 const ttsVoices=()=>{try{return speechSynthesis.getVoices()||[]}catch(e){return[]}};
 function ttsScore(v){
  let s=0;const n=(v.name||'')+' '+(v.voiceURI||'');
@@ -3290,8 +3290,21 @@ function ttsClean(t){
  t=t.replace(/[\u00B9\u00B2\u00B3\u2070-\u2079]+/g,'').replace(/\[\d{1,3}\]/g,'');
  if(ttsBr)t=t.replace(/\s*[\(\[][^\)\]\u0980-\u09FF]*[A-Za-z][^\)\]\u0980-\u09FF]*[\)\]]/g,'');
  t=t.replace(/&/g,' এবং ').replace(/([\d০-৯])\s*%/g,'$1 শতাংশ').replace(/[“”"]/g,'').replace(/[‘’]/g,"'").replace(/\*+|_{2,}|#+/g,'').replace(/\s*[—–]\s*/g,' — ').replace(/\.{3}|…/g,'… ');
+ t=t.replace(/৳\s*([\d০-৯]+(?:[.,][\d০-৯]+)*)/g,'$1 টাকা').replace(/\$\s*([\d০-৯]+(?:[.,][\d০-৯]+)*)/g,'$1 ডলার').replace(/°\s*C\b/g,' ডিগ্রি সেলসিয়াস').replace(/°\s*F\b/g,' ডিগ্রি ফারেনহাইট').replace(/\bi\.e\.?/gi,'অর্থাৎ').replace(/\be\.g\.?/gi,'যেমন').replace(/\betc\./gi,'ইত্যাদি।').replace(/\bvs\.?\s/gi,'বনাম ');
  if(ttsNW)t=ttsNumbers(t);
  return t.replace(/\s+/g,' ').trim();
+}
+// ইঞ্জিন প্রতিটি টুকরো শুরু করতে যত দেরি করে, সেটা মেপে টুকরোর আকার আর বিরতি নিজে ঠিক করা
+function ttsLatNote(x){if(x>=0&&x<3)ttsLat=ttsLat?ttsLat*0.8+x*0.2:x}
+const ttsMinClause=()=>ttsLat>0.5?50:ttsLat>0.3?30:ttsLat>0.15?14:5;
+function ttsCal(r,ts,t0,len,rate){
+ if(r.en||len<25)return;
+ const dur=(performance.now()-(ts||t0))/1000;
+ if(dur<0.4)return;
+ const cps=len/(dur*Math.max(0.3,rate));
+ if(cps<5||cps>45)return;
+ ttsCps1=ttsCps1*0.9+cps*0.1;ttsCalN++;
+ if(ttsCalN%15===0)ls.set('ttscps',String(ttsCps1.toFixed(2)));
 }
 const TTS_MK={',':'c','،':'c',';':'s',':':'o','—':'d','–':'d','…':'e','।':'f','.':'f','?':'q','؟':'q','!':'x'};
 const TTS_GAP={c:[90,160,250],s:[200,320,480],o:[220,360,520],d:[150,260,380],e:[400,650,900],f:[260,420,650],q:[300,480,700],x:[260,420,650],n:[40,90,150],p:[500,900,1400]};
@@ -3312,11 +3325,11 @@ function ttsChunks(t){
    while((m=re.exec(body))){const x=m[1].trim();if(x)parts.push({t:x,mk:m[2]?(TTS_MK[m[2][0]]||'c'):'n'})}
   }else{const x=body.trim();if(x)parts.push({t:x,mk:'n'})}
   if(!parts.length)return;
-  const mg=[];
+  const mg=[],MC=ttsMinClause();
   parts.forEach(p=>{
-   if(mg.length&&mg[mg.length-1].t.length<5){const q=mg[mg.length-1];q.t+=' '+p.t;q.mk=p.mk}else mg.push({t:p.t,mk:p.mk});
+   if(mg.length&&mg[mg.length-1].t.length<MC){const q=mg[mg.length-1];q.t+=' '+p.t;q.mk=p.mk}else mg.push({t:p.t,mk:p.mk});
   });
-  if(mg.length>1&&mg[mg.length-1].t.length<5){const l=mg.pop();mg[mg.length-1].t+=' '+l.t;mg[mg.length-1].mk=l.mk}
+  if(mg.length>1&&mg[mg.length-1].t.length<MC){const l=mg.pop();mg[mg.length-1].t+=' '+l.t;mg[mg.length-1].mk=l.mk}
   mg.forEach((p,i)=>{const last=i===mg.length-1;out.push({t:p.t,mk:last?endMk:p.mk,i,n:mg.length,si,keep:last&&/[?!]/.test(em)?em.slice(-1):''})});
  });
  const f=[];
@@ -3414,13 +3427,15 @@ function ttsSay(runs,gap,done,alive,pr,bd){
  let i=0;
  const nx=()=>{
   if(!alive())return;
-  if(i>=runs.length){setTimeout(()=>{if(alive())done()},gap);return}
+  if(i>=runs.length){setTimeout(()=>{if(alive())done()},Math.max(0,gap-Math.round(ttsLat*1000)));return}
   const r=runs[i++];
   const u=new SpeechSynthesisUtterance(r.en?r.t:r.t.replace(/[0-9]/g,d=>BNDIG[+d]));
   const v=r.en?ttsEnV():ttsBn();
   if(v){u.voice=v;u.lang=v.lang}else u.lang=r.en?'en-IN':'bn-IN';
   u.rate=pr.rate*(r.en?0.97:1);u.pitch=pr.pitch;
-  u.onend=nx;u.onerror=nx;
+  const t0=performance.now();let ts=0;
+  u.onstart=()=>{ts=performance.now();ttsLatNote((ts-t0)/1000)};
+  u.onend=()=>{try{ttsCal(r,ts,t0,u.text.length,pr.rate*(r.en?0.97:1))}catch(e){}nx()};u.onerror=nx;
   if(bd&&!r.en)u.onboundary=ev=>{try{bd(ev,r.t)}catch(e){}};
   ttsKeep.push(u);if(ttsKeep.length>6)ttsKeep.shift();
   speechSynthesis.speak(u);
@@ -3431,7 +3446,7 @@ function ttsBar(show){
  let b=$('#ttsb');
  if(!b){
   b=document.createElement('div');b.id='ttsb';
-  b.innerHTML='<button id="ttsp">⏸</button><button id="ttsn">⏭</button><button id="tts0">⏹</button><button id="ttsx">⚙</button><input type="range" id="ttsr" min="0.6" max="1.6" step="0.1" title="গতি" style="flex:1;min-width:70px"><button id="ttsa" title="পরের পাতায় চলুক">📄→</button>';
+  b.innerHTML='<button id="ttsp">⏸</button><button id="ttsn">⏭</button><button id="tts0">⏹</button><button id="ttsx">⚙</button><input type="range" id="ttsr" min="0.6" max="1.6" step="0.1" title="গতি" style="flex:1;min-width:70px"><button id="ttsa" title="পরের পাতায় চলুক">📄→</button><div id="ttseta" style="flex-basis:100%;font-size:12px;color:var(--mut)"></div>';
   document.body.append(b);
   $('#ttsp').onclick=()=>{
    if(!('speechSynthesis' in window))return;
@@ -3441,12 +3456,15 @@ function ttsBar(show){
   $('#ttsn').onclick=()=>{ttsGen++;try{speechSynthesis.cancel()}catch(e){}ttsI++;ttsPaused=false;$('#ttsp').textContent='⏸';setTimeout(ttsNext,80)};
   $('#tts0').onclick=ttsStop;
   $('#ttsx').onclick=ttsSettings;
-  $('#ttsr').onchange=()=>{ttsRate=+$('#ttsr').value;ls.set('ttsr',String(ttsRate))};
+  $('#ttsr').oninput=()=>{ttsRate=+$('#ttsr').value;ttsEtaTick()};
+  $('#ttsr').onchange=()=>{ttsRate=+$('#ttsr').value;ls.set('ttsr',String(ttsRate));ttsEtaTick()};
   $('#ttsa').onclick=()=>{ttsAuto=!ttsAuto;ls.set('ttsa',ttsAuto?'1':'0');$('#ttsa').classList.toggle('p',ttsAuto);toast(ttsAuto?'পাতা শেষ হলে নিজে পরের পাতায় যাবে':'পাতা শেষে থামবে',2500)};
  }
  $('#ttsr').value=ttsRate;$('#ttsa').classList.toggle('p',ttsAuto);
  b.style.display=show?'flex':'none';
  document.body.classList.toggle('ttson',!!show);
+ clearInterval(ttsEtaT);
+ if(show){ttsLensGet();ttsEtaTick();ttsEtaT=setInterval(ttsEtaTick,2500)}
  view.style.paddingBottom=show?(b.offsetHeight+170)+'px':'';
 }
 function ttsStop(){
@@ -3518,6 +3536,62 @@ function ttsAfterGpt(jk,jp,idxs){
  if(jk===key&&jp===pos&&idxs&&idxs.length)from=Math.min(from,Math.min(...idxs));
  setTimeout(()=>{if(ttsHeld==null)ttsStart(from)},1500);
 }
+// ---- বইটা শুনে শেষ করতে কত সময় (ঘণ্টা:মিনিট:সেকেন্ড) ----
+const ttsHMS=sec=>{sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),x=sec%60;return h+':'+String(m).padStart(2,'0')+':'+String(x).padStart(2,'0')};
+const ttsPPS=()=>(ttsBaseGap('f')+2*ttsBaseGap('c')+ttsBaseGap('p')*0.22)/100000;
+const ttsSecFor=(chars,rate)=>chars/(ttsCps1*(rate||ttsRate))+chars*ttsPPS();
+async function ttsLensGet(){
+ if(ttsLens[key])return ttsLens[key];
+ if(!book||ttsMeasuring)return null;
+ ttsMeasuring=true;
+ try{
+  const ix=await buildIndex((i,t)=>{ttsMeasProg=i+'/'+t});
+  ttsLens[key]=ix.map(x=>String(x||'').replace(/\s+/g,' ').trim().length);
+ }catch(e){}
+ ttsMeasuring=false;ttsMeasProg='';
+ return ttsLens[key]||null;
+}
+function ttsPageLeft(from){
+ const blks=[...view.querySelectorAll('.blk')];let c=0,tr=0,tn=0;
+ blks.forEach((b,i)=>{
+  const o=b.querySelector('.o'),t=b.querySelector('.tr');
+  const ol=o?o.textContent.replace(/\s+/g,' ').trim().length:0;
+  let L=0,has=false;
+  try{if(t&&t.textContent.trim()){L=curText(b).length;has=true}}catch(e){}
+  if(has&&ol>20){tr+=L;tn+=ol}
+  if(i>=from)c+=has?L:Math.round(ol*ttsRatio);
+ });
+ if(tn>200){ttsRatio=0.7*ttsRatio+0.3*(tr/tn);ls.set('ttsratio',ttsRatio.toFixed(3))}
+ return c;
+}
+function ttsEtaCalc(rate){
+ const from=ttsOn?ttsI:(ttsHeld!=null?ttsHeld:0),cur=ttsPageLeft(from),lens=ttsLens[key]||null;
+ let rest=0,all=0;
+ if(lens){for(let i=pos+1;i<lens.length;i++)rest+=lens[i]*ttsRatio;all=lens.reduce((a,b)=>a+b,0)*ttsRatio}
+ const r=rate||ttsRate;
+ return{page:ttsSecFor(cur,r),book:ttsSecFor(cur+rest,r),total:lens?ttsSecFor(all,r):null,known:!!lens,cur,rest};
+}
+function ttsEtaTick(){
+ const el=$('#ttseta');if(!el)return;
+ const e=ttsEtaCalc();
+ el.textContent='⏱ এই পাতা বাকি '+ttsHMS(e.page)+' · '+(e.known?'বই শেষ হতে '+ttsHMS(e.book):'বই শেষ হতে গুনছি… '+ttsMeasProg)+' (গতি ×'+ttsRate.toFixed(2)+')';
+}
+function ttsEtaSheet(){
+ sheet.style.display='flex';
+ const draw=()=>{
+  if(!$('#etb'))return;
+  const e=ttsEtaCalc(),sp=[0.6,0.8,1,1.2,1.4,1.6];
+  let h='<div style="margin:6px 0;line-height:1.9">এই পাতা বাকি: <b>'+ttsHMS(e.page)+'</b><br>';
+  if(e.known)h+='বই শেষ হতে (এখান থেকে): <b>'+ttsHMS(e.book)+'</b><br>পুরো বইটা (শুরু থেকে): <b>'+ttsHMS(e.total)+'</b><br>বর্তমান গতি: ×'+ttsRate.toFixed(2)+'</div><table style="border-collapse:collapse;width:100%;font-size:15px"><tr><th style="text-align:left">গতি</th><th style="text-align:right">বই শেষ হতে</th></tr>'+sp.map(r=>'<tr><td style="padding:3px 0">×'+r.toFixed(1)+'</td><td style="text-align:right">'+ttsHMS(ttsEtaCalc(r).book)+'</td></tr>').join('')+'</table>';
+  else h+='বই শেষ হতে: ⏳ বইয়ের লেখা গুনছি… '+ttsMeasProg+'</div>';
+  h+='<div style="font-size:12px;color:var(--mut);margin-top:8px;white-space:normal">আনুমানিক হিসাব। অনুবাদ না হওয়া অংশ মূল লেখার দৈর্ঘ্য ধরে বাংলার আন্দাজে গোনা হয়। আপনার ফোনের কণ্ঠ কয়েক মিনিট শুনলে অ্যাপ গতি মেপে হিসাব নিজে ঠিক করে নেয় (এখন ধরা আছে: প্রতি সেকেন্ডে ~'+ttsCps1.toFixed(1)+' অক্ষর, গতি ১-এ)। গতি বা বিরতি (⚙ কণ্ঠ) বদলালে সময়ও বদলায়।</div>';
+  $('#etb').innerHTML=h;
+ };
+ out.innerHTML='<b>⏱ বইটা শুনে শেষ করতে কত সময়</b><div id="etb">⏳ হিসাব চলছে…</div><div style="height:70px"></div>';
+ draw();
+ const iv=setInterval(()=>{if(!$('#etb')){clearInterval(iv);return}draw()},800);
+ ttsLensGet().then(draw);
+}
 let ttsSamp=0;
 function ttsSample(){
  try{speechSynthesis.cancel()}catch(e){}
@@ -3576,7 +3650,7 @@ function ttsSettings(){
    i.onchange=()=>{const v=i.value.trim();if(v===''){delete ttsGapCustom[k]}else ttsGapCustom[k]=Math.max(0,Math.min(5000,+v||0));ls.set('ttsgp',JSON.stringify(ttsGapCustom))};
    w.append(i);box.append(w)});}$('#tspn').checked=ttsPunc;$('#tshm').checked=ttsHum;
  $('#tsv').onchange=()=>{ls.set('ttsv',$('#tsv').value)};
- $('#tsr').oninput=()=>{ttsRate=+$('#tsr').value;ls.set('ttsr',String(ttsRate));$('#tsrv').textContent=ttsRate.toFixed(2);if($('#ttsr'))$('#ttsr').value=ttsRate};
+ $('#tsr').oninput=()=>{ttsRate=+$('#tsr').value;ls.set('ttsr',String(ttsRate));$('#tsrv').textContent=ttsRate.toFixed(2);if($('#ttsr'))$('#ttsr').value=ttsRate;ttsEtaTick()};
  $('#tsp').oninput=()=>{ttsPitch=+$('#tsp').value;ls.set('ttsp',String(ttsPitch));$('#tspv').textContent=ttsPitch.toFixed(2)};
  $('#tsg').onchange=()=>{ttsGapLv=+$('#tsg').value;ls.set('ttsg',String(ttsGapLv))};
  $('#tse').onchange=()=>{ttsEn=$('#tse').checked;ls.set('ttse',ttsEn?'1':'0')};
