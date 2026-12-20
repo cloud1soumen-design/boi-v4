@@ -24,7 +24,7 @@ label.b{position:relative;overflow:hidden}
 .hello{text-align:center;color:var(--mut);margin-top:18vh;font-size:17px;line-height:1.8}
 #bar{position:fixed;left:0;right:0;bottom:env(safe-area-inset-bottom,0px);display:flex;gap:6px;padding:8px 10px;background:var(--bg);border-top:1px solid var(--bd);z-index:6}
 #bar button{flex:1;padding:10px 2px;font-size:13px}
-#sheet{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));max-height:55vh;overflow:hidden;flex-direction:column;background:var(--card);border-top:2px solid var(--ac);padding:0;z-index:7;display:none;font-size:17px;line-height:1.8;box-shadow:0 -6px 20px #0003}
+#sheet{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom,0px));max-height:55vh;overflow:hidden;flex-direction:column;background:var(--card);border-top:2px solid var(--ac);padding:0;z-index:9;display:none;font-size:17px;line-height:1.8;box-shadow:0 -6px 20px #0003}
 #out{white-space:pre-wrap;overflow:auto;padding:4px 16px 14px;flex:1;min-height:0}#sh{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-bottom:1px solid var(--bd);font-size:14px;color:var(--mut)}
 #x{padding:4px 14px}#st{font-size:12px;color:var(--mut);padding:3px 12px;text-align:center}#st:empty{display:none}#tl{font-size:12px;color:var(--ac);padding:2px 12px;text-align:center}#tl:empty{display:none}#ah{font-size:12px;color:var(--mut);padding:2px 12px;text-align:center}#ah:empty{display:none}#selb{flex-wrap:wrap;max-width:96vw;justify-content:center;gap:6px;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(70px + env(safe-area-inset-bottom,0px));z-index:8;display:none}#selb button{box-shadow:0 4px 14px #0005;padding:10px 16px}.pgc{border:1px solid var(--ac);border-radius:10px;padding:10px 12px;margin:0 0 14px;font-size:.95em}.pgc b{display:block;color:var(--ac);margin-bottom:6px}.os{font-size:.85em;border-left:3px solid var(--mut);padding:4px 10px;margin:4px 0;font-family:Georgia,serif;white-space:pre-wrap}.note{font-size:.8em;border:1px dashed var(--ac);border-radius:8px;padding:6px 10px;margin:6px 0;white-space:pre-wrap;font-family:system-ui,'Noto Serif Bengali',sans-serif}.note b{color:var(--ac)}.nx{float:right;cursor:pointer;padding:0 6px}#gbar{flex-wrap:wrap}#gbar #gcopy{background:#fff;color:var(--ac);font-size:13px;padding:3px 9px;border:0;border-radius:8px}#gbar a.gl{color:#fff;border:1px solid #fff;border-radius:8px;padding:3px 9px;font-size:13px;text-decoration:none;white-space:nowrap}#gbar{display:none;font-size:13px;padding:6px 12px;background:var(--ac);color:#fff;align-items:center;justify-content:space-between;gap:8px}#gbar button{padding:4px 10px;font-size:13px}#gbar .p{background:#fff;color:var(--ac)}#pbar{display:none;font-size:12px;padding:4px 12px;background:var(--card);border-bottom:1px solid var(--bd);align-items:center;justify-content:space-between;gap:8px}#pbar button{padding:2px 10px;font-size:12px}
 .blk{margin-bottom:1.1em}.blk p{margin:0 0 .5em}
@@ -34,7 +34,7 @@ label.b{position:relative;overflow:hidden}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:14px;z-index:9;display:none}
 @media(min-width:760px){#view.auto{max-width:1100px}.auto .blk{display:grid;grid-template-columns:1fr 1fr;gap:22px}.bnonly.auto .blk.done{display:block}}
 :root[data-theme="sepia"]{--bg:#f4ecd8;--fg:#3b2f1e;--mut:#8a7a5c;--card:#fbf5e6;--ac:#9a4a14;--bd:#e0d3b4}
-::highlight(hl-yellow){background-color:rgba(255,214,0,.45)}::highlight(hl-green){background-color:rgba(76,175,80,.4)}::highlight(hl-pink){background-color:rgba(255,105,180,.4)}::highlight(hl-blue){background-color:rgba(66,165,245,.4)}
+::highlight(tts-s){background-color:rgba(255,214,0,.38)}::highlight(tts-w){background-color:rgba(255,120,0,.7);color:#000}::highlight(hl-yellow){background-color:rgba(255,214,0,.45)}::highlight(hl-green){background-color:rgba(76,175,80,.4)}::highlight(hl-pink){background-color:rgba(255,105,180,.4)}::highlight(hl-blue){background-color:rgba(66,165,245,.4)}
 .pm{font-size:.7em;border:1px solid var(--mut);color:var(--mut);border-radius:8px;padding:0 7px;margin-left:6px;cursor:pointer;font-family:system-ui,sans-serif;display:inline}
 .tg button{margin:4px 4px 4px 0}
 .il-on .blk.il-has .o,.il-on .blk.il-has .tr{display:none}.il{margin:0 0 .8em}.ilr{margin-bottom:.7em;padding-left:10px;border-left:3px solid var(--ac)}.ile{font-family:Georgia,serif;font-size:.82em;color:var(--mut)}.ilb{margin-top:2px}
@@ -3225,7 +3225,7 @@ function openHL(){
 
 // ---- শোনা (TTS)
 let ttsOn=false,ttsI=0,ttsRate=+(ls.get('ttsr')||1),ttsAuto=ls.get('ttsa')==='1',ttsPaused=false,ttsHeld=null;
-let ttsPitch=+(ls.get('ttsp')||1),ttsGapLv=+(ls.get('ttsg')||1),ttsEn=ls.get('ttse')!=='0',ttsBr=ls.get('ttsbr')!=='0',ttsNW=ls.get('ttsnw')!=='0',ttsHum=ls.get('ttshm')!=='0',ttsGen=0,ttsKeep=[],ttsSetOpen=false;
+let ttsPitch=+(ls.get('ttsp')||1),ttsGapLv=+(ls.get('ttsg')||1),ttsEn=ls.get('ttse')!=='0',ttsBr=ls.get('ttsbr')!=='0',ttsNW=ls.get('ttsnw')!=='0',ttsPunc=ls.get('ttspn')!=='0',ttsHl=ls.get('ttshl')||'sw',ttsExact=ls.get('ttsex')==='1',ttsGapCustom=(()=>{try{const o=JSON.parse(ls.get('ttsgp')||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}})(),ttsCur=null,ttsHum=ls.get('ttshm')!=='0',ttsGen=0,ttsKeep=[],ttsSetOpen=false;
 const ttsVoices=()=>{try{return speechSynthesis.getVoices()||[]}catch(e){return[]}};
 function ttsScore(v){
  let s=0;const n=(v.name||'')+' '+(v.voiceURI||'');
@@ -3289,28 +3289,41 @@ function ttsClean(t){
  t=ttsApplySubs(String(t||''));
  t=t.replace(/[\u00B9\u00B2\u00B3\u2070-\u2079]+/g,'').replace(/\[\d{1,3}\]/g,'');
  if(ttsBr)t=t.replace(/\s*[\(\[][^\)\]\u0980-\u09FF]*[A-Za-z][^\)\]\u0980-\u09FF]*[\)\]]/g,'');
- t=t.replace(/&/g,' এবং ').replace(/([\d০-৯])\s*%/g,'$1 শতাংশ').replace(/[“”"]/g,'').replace(/[‘’]/g,"'").replace(/\*+|_{2,}|#+/g,'').replace(/\s*[—–]\s*/g,', ').replace(/\.{3}|…/g,', ');
+ t=t.replace(/&/g,' এবং ').replace(/([\d০-৯])\s*%/g,'$1 শতাংশ').replace(/[“”"]/g,'').replace(/[‘’]/g,"'").replace(/\*+|_{2,}|#+/g,'').replace(/\s*[—–]\s*/g,' — ').replace(/\.{3}|…/g,'… ');
  if(ttsNW)t=ttsNumbers(t);
  return t.replace(/\s+/g,' ').trim();
 }
+const TTS_MK={',':'c','،':'c',';':'s',':':'o','—':'d','–':'d','…':'e','।':'f','.':'f','?':'q','؟':'q','!':'x'};
+const TTS_GAP={c:[90,160,250],s:[200,320,480],o:[220,360,520],d:[150,260,380],e:[400,650,900],f:[260,420,650],q:[300,480,700],x:[260,420,650],n:[40,90,150],p:[500,900,1400]};
+const TTS_PT={c:0.015,s:0,o:0.02,d:0.01,e:-0.02,f:-0.05,q:0.09,x:0.06,n:0};
+const TTS_RT={c:1,s:1,o:0.97,d:1,e:0.94,f:0.97,q:0.98,x:1.04,n:1};
 function ttsChunks(t){
  t=t.replace(/([\d০-৯])\.([\d০-৯])/g,'$1\u0001$2');
  const out=[];
- (t.match(/[^।.!?\n]+[।.!?]*/g)||[t]).forEach(s=>{
-  s=s.trim();if(!s)return;
-  const end=x=>/[।.!?]$/.test(x)?'s':'c';
-  if(s.length<=170){out.push({t:s,g:end(s)});return}
-  let cur='';
-  s.split(/(?<=[,;:،])\s+/).forEach(p=>{
-   if(cur&&(cur+' '+p).length>170){out.push({t:cur.trim(),g:'c'});cur=p}else cur=cur?cur+' '+p:p;
+ let sIdx=-1;
+ (t.match(/[^।.!?\n]+[।.!?]*/g)||[t]).forEach(sent=>{
+  sent=sent.trim();if(!sent)return;
+  sIdx++;const si=sIdx;
+  const em=(sent.match(/[।.!?]+$/)||[''])[0],body=em?sent.slice(0,sent.length-em.length):sent;
+  const endMk=em?(TTS_MK[em.slice(-1)]||'f'):'n';
+  let parts=[];
+  if(ttsPunc){
+   const re=/([^,;:—–…،]+)([,;:—–…،]*)/g;let m;
+   while((m=re.exec(body))){const x=m[1].trim();if(x)parts.push({t:x,mk:m[2]?(TTS_MK[m[2][0]]||'c'):'n'})}
+  }else{const x=body.trim();if(x)parts.push({t:x,mk:'n'})}
+  if(!parts.length)return;
+  const mg=[];
+  parts.forEach(p=>{
+   if(mg.length&&mg[mg.length-1].t.length<5){const q=mg[mg.length-1];q.t+=' '+p.t;q.mk=p.mk}else mg.push({t:p.t,mk:p.mk});
   });
-  if(cur)out.push({t:cur.trim(),g:end(cur)});
+  if(mg.length>1&&mg[mg.length-1].t.length<5){const l=mg.pop();mg[mg.length-1].t+=' '+l.t;mg[mg.length-1].mk=l.mk}
+  mg.forEach((p,i)=>{const last=i===mg.length-1;out.push({t:p.t,mk:last?endMk:p.mk,i,n:mg.length,si,keep:last&&/[?!]/.test(em)?em.slice(-1):''})});
  });
  const f=[];
  out.forEach(o=>{
   let x=o.t;
-  while(x.length>220){let k=x.lastIndexOf(' ',200);if(k<80)k=200;f.push({t:x.slice(0,k).trim(),g:'c'});x=x.slice(k).trim()}
-  f.push({t:x,g:o.g});
+  while(x.length>220){let k=x.lastIndexOf(' ',200);if(k<80)k=200;f.push({...o,t:x.slice(0,k).trim(),mk:'n',keep:''});x=x.slice(k).trim()}
+  f.push({...o,t:x});
  });
  return f.filter(o=>o.t);
 }
@@ -3321,23 +3334,82 @@ function ttsRuns(s){
  return r.length?r:[{t:s,en:false}];
 }
 const ttsJit=a=>ttsHum?(Math.random()*2-1)*a:0;
-function ttsPros(c,first,hd){
- // মানুষের মতো ওঠানামা: প্রশ্নে সুর ওঠে, বাক্যের শেষে নামে, ছোট অংশ একটু ধীর, শিরোনাম গম্ভীর
- const q=/[?؟]\s*$/.test(c.t),end=c.g==='s';
+function ttsPros(c,hd){
+ // যতিচিহ্ন ভেদে আলাদা সুর: কমায় সুর হালকা ওপরে ধরা, দাঁড়িতে নামা, প্রশ্নে ওঠা, বিস্ময়ে জোর; বাক্যে এগোলে সুর ক্রমে একটু নামে
  let rate=ttsRate,pitch=ttsPitch;
  if(ttsHum){
-  rate*=1+ttsJit(0.03)+(c.t.length<28?-0.04:0)+(first?0.02:0)+(hd?-0.08:0);
-  pitch*=1+ttsJit(0.015)+(first?0.02:0)+(q?0.07:0)+(end&&!q?-0.04:0)+(hd?0.04:0);
+  const decl=Math.min(0.05,0.012*(c.i||0));
+  rate*=(TTS_RT[c.mk]||1)*(1+ttsJit(0.025))*(c.t.length<18?0.95:(c.t.length>90?1.03:1))*(hd?0.92:1);
+  pitch*=1+(TTS_PT[c.mk]||0)-decl+((c.i||0)===0?0.015:0)+(hd?0.04:0)+ttsJit(0.012);
  }
  return{rate:Math.max(0.5,Math.min(2,rate)),pitch:Math.max(0.6,Math.min(1.4,pitch))};
 }
-const ttsGapMs=(k,hd,prevLen)=>{
- const L=Math.max(0,Math.min(2,ttsGapLv));
- let g=({s:[150,300,500],c:[40,120,220],p:[350,700,1100]}[k][L])*(hd?1.5:1);
- if(ttsHum){g+=Math.min(k==='c'?90:280,(prevLen||0)*(k==='c'?0.8:2.2));g*=1+ttsJit(0.15)}
+const ttsBaseGap=mk=>{
+ const c=ttsGapCustom[mk];
+ if(c!=null&&c!==''&&isFinite(+c))return Math.max(0,+c);
+ return (TTS_GAP[mk]||TTS_GAP.n)[Math.max(0,Math.min(2,ttsGapLv))];
+};
+const ttsGapMs=(mk,hd,prevLen)=>{
+ let g=ttsBaseGap(mk);
+ if(ttsExact)return Math.round(g);
+ g*=(hd?1.3:1);
+ if(ttsHum){g+=Math.min(mk==='c'?60:200,(prevLen||0)*(mk==='c'?0.5:1.5));g*=1+ttsJit(0.1)}
  return Math.round(g);
 };
-function ttsSay(runs,gap,done,alive,pr){
+// ---- পড়ার অংশ হাইলাইট ----
+const ttsHasHL=()=>typeof CSS!=='undefined'&&CSS.highlights&&typeof Highlight!=='undefined';
+function ttsClearHL(){if(ttsHasHL()){try{CSS.highlights.delete('tts-s');CSS.highlights.delete('tts-w')}catch(e){}}ttsCur=null}
+function ttsTextMap(el){
+ const segs=[];let text='';
+ const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){
+  if(n.parentElement&&n.parentElement.closest('.ob,.pm,.pin,.os,.note,.nx'))continue;
+  segs.push({n,start:text.length,len:n.nodeValue.length});text+=n.nodeValue;
+ }
+ return{text,segs};
+}
+function ttsMkRange(map,a,b){
+ const S=map.segs;if(!S.length||b<=a)return null;
+ let s0=null,e0=null;
+ for(const g of S){
+  if(!s0&&a<g.start+g.len)s0={n:g.n,o:Math.max(0,a-g.start)};
+  if(s0&&b<=g.start+g.len){e0={n:g.n,o:Math.max(0,b-g.start)};break}
+ }
+ if(!s0)return null;
+ if(!e0){const g=S[S.length-1];e0={n:g.n,o:g.len}}
+ try{const r=document.createRange();r.setStart(s0.n,s0.o);r.setEnd(e0.n,e0.o);return r}catch(e){return null}
+}
+function ttsRawSents(text){
+ const t=text.replace(/([\d০-৯])\.([\d০-৯])/g,'$1\u0001$2'),out=[];
+ const re=/[^।.!?\n]+[।.!?]*/g;let m;
+ while((m=re.exec(t))){
+  const lead=m[0].length-m[0].trimStart().length,tr=m[0].trim();
+  if(!tr)continue;
+  out.push({a:m.index+lead,b:m.index+lead+tr.length});
+ }
+ return out;
+}
+function ttsHighlight(ctx,c){
+ if(ttsHl==='off'||!ttsHasHL()||!ctx)return;
+ const RS=ctx.rs;if(!RS.length)return;
+ const si=ctx.sc===RS.length?c.si:Math.round(c.si*(RS.length-1)/Math.max(1,ctx.sc-1)),rs=RS[Math.max(0,Math.min(RS.length-1,si))];
+ const r=ttsMkRange(ctx.map,rs.a,rs.b);if(!r)return;
+ try{CSS.highlights.set('tts-s',new Highlight(r));CSS.highlights.delete('tts-w')}catch(e){}
+ ttsCur={ctx,rs,c};
+}
+function ttsWordHL(e,chunkText,runText,st){
+ if(ttsHl!=='sw'||!ttsHasHL()||!ttsCur)return;
+ if(e&&e.name&&e.name!=='word')return;
+ if(st.run!==runText){const i=chunkText.indexOf(runText,st.ptr||0);st.base=i<0?0:i;st.ptr=st.base+runText.length;st.run=runText}
+ const wi=chunkText.slice(0,st.base+(e.charIndex||0)).split(/\s+/).filter(Boolean).length;
+ const {ctx,rs,c}=ttsCur,seg=ctx.map.text.slice(rs.a,rs.b),ws=[];let m;const re=/\S+/g;
+ while((m=re.exec(seg)))ws.push({a:rs.a+m.index,b:rs.a+m.index+m[0].length});
+ if(!ws.length)return;
+ const frac=((c.wb||0)+wi)/Math.max(1,c.wt||1),k=Math.max(0,Math.min(ws.length-1,Math.floor(frac*ws.length)));
+ const r=ttsMkRange(ctx.map,ws[k].a,ws[k].b);if(!r)return;
+ try{CSS.highlights.set('tts-w',new Highlight(r))}catch(e2){}
+}
+function ttsSay(runs,gap,done,alive,pr,bd){
  pr=pr||{rate:ttsRate,pitch:ttsPitch};
  let i=0;
  const nx=()=>{
@@ -3349,6 +3421,7 @@ function ttsSay(runs,gap,done,alive,pr){
   if(v){u.voice=v;u.lang=v.lang}else u.lang=r.en?'en-IN':'bn-IN';
   u.rate=pr.rate*(r.en?0.97:1);u.pitch=pr.pitch;
   u.onend=nx;u.onerror=nx;
+  if(bd&&!r.en)u.onboundary=ev=>{try{bd(ev,r.t)}catch(e){}};
   ttsKeep.push(u);if(ttsKeep.length>6)ttsKeep.shift();
   speechSynthesis.speak(u);
  };
@@ -3358,7 +3431,7 @@ function ttsBar(show){
  let b=$('#ttsb');
  if(!b){
   b=document.createElement('div');b.id='ttsb';
-  b.innerHTML='<button id="ttsp">⏸</button><button id="ttsn">⏭</button><button id="tts0">⏹</button><button id="ttsx">⚙ কণ্ঠ</button><span>গতি <input type="range" id="ttsr" min="0.6" max="1.6" step="0.1" style="width:90px;vertical-align:middle"></span><label style="font-size:12px"><input type="checkbox" id="ttsa"> পরের পাতায় চলুক</label><div style="flex-basis:100%;font-size:11px;color:var(--mut)">যে অনুচ্ছেদে ট্যাপ করবেন, সেখান থেকে পড়া শুরু হবে।</div>';
+  b.innerHTML='<button id="ttsp">⏸</button><button id="ttsn">⏭</button><button id="tts0">⏹</button><button id="ttsx">⚙</button><input type="range" id="ttsr" min="0.6" max="1.6" step="0.1" title="গতি" style="flex:1;min-width:70px"><button id="ttsa" title="পরের পাতায় চলুক">📄→</button>';
   document.body.append(b);
   $('#ttsp').onclick=()=>{
    if(!('speechSynthesis' in window))return;
@@ -3369,13 +3442,15 @@ function ttsBar(show){
   $('#tts0').onclick=ttsStop;
   $('#ttsx').onclick=ttsSettings;
   $('#ttsr').onchange=()=>{ttsRate=+$('#ttsr').value;ls.set('ttsr',String(ttsRate))};
-  $('#ttsa').onchange=()=>{ttsAuto=$('#ttsa').checked;ls.set('ttsa',ttsAuto?'1':'0')};
+  $('#ttsa').onclick=()=>{ttsAuto=!ttsAuto;ls.set('ttsa',ttsAuto?'1':'0');$('#ttsa').classList.toggle('p',ttsAuto);toast(ttsAuto?'পাতা শেষ হলে নিজে পরের পাতায় যাবে':'পাতা শেষে থামবে',2500)};
  }
- $('#ttsr').value=ttsRate;$('#ttsa').checked=ttsAuto;
+ $('#ttsr').value=ttsRate;$('#ttsa').classList.toggle('p',ttsAuto);
  b.style.display=show?'flex':'none';
+ document.body.classList.toggle('ttson',!!show);
+ view.style.paddingBottom=show?(b.offsetHeight+170)+'px':'';
 }
 function ttsStop(){
- ttsOn=false;ttsPaused=false;ttsHeld=null;ttsGen++;
+ ttsOn=false;ttsPaused=false;ttsHeld=null;ttsGen++;ttsClearHL();
  try{speechSynthesis.cancel()}catch(e){}
  ttsBar(false);
  view.querySelectorAll('.blk.speak').forEach(x=>x.classList.remove('speak'));
@@ -3383,6 +3458,7 @@ function ttsStop(){
 function ttsStart(from){
  if(!('speechSynthesis' in window)){toast('এই ব্রাউজারে শোনার সুবিধা নেই',5000);return}
  if(!ttsVoices().some(v=>/^bn/i.test(v.lang)))toast('বাংলা ভয়েস পাওয়া যায়নি। ফোনের Settings → Text-to-speech-এ বাংলা ইনস্টল করুন। আপাতত ফোনের ডিফল্ট ভয়েসে চেষ্টা হচ্ছে।',7000);
+ if(ls.get('tts_hint')!=='1'){ls.set('tts_hint','1');toast('যে অনুচ্ছেদে ট্যাপ করবেন, সেখান থেকে পড়া শুরু হবে',5000)}
  ttsHeld=null;ttsOn=true;ttsI=from||0;ttsBar(true);ttsNext();
 }
 function ttsFrom(i){
@@ -3406,20 +3482,32 @@ function ttsNext(){
  const gen=++ttsGen,alive=()=>ttsOn&&gen===ttsGen,hd=b.classList.contains('hd');
  blks.forEach(x=>x.classList.remove('speak'));b.classList.add('speak');
  try{b.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
- const chunks=ttsChunks(t);let k=0,prevEnd=true,prevLen=0;
+ const chunks=ttsChunks(t);let k=0,prevLen=0;
+ let ctx=null;
+ try{
+  const trEl=b.querySelector('.tr');
+  if(trEl&&ttsHl!=='off'&&ttsHasHL()){
+   const map=ttsTextMap(trEl),acc={};
+   chunks.forEach(c=>{c.wb=acc[c.si]||0;const n=c.t.split(/\s+/).filter(Boolean).length;acc[c.si]=c.wb+n});
+   chunks.forEach(c=>{c.wt=acc[c.si]});
+   ctx={map,rs:ttsRawSents(map.text),sc:chunks.length?chunks[chunks.length-1].si+1:0};
+  }
+ }catch(e){ctx=null}
  const say=()=>{
   if(!alive())return;
-  if(k>=chunks.length){setTimeout(()=>{if(alive()){ttsI++;ttsNext()}},ttsGapMs('p',hd,prevLen));return}
-  const c=chunks[k++],first=prevEnd;prevEnd=c.g==='s';prevLen=c.t.length;
+  if(k>=chunks.length){ttsClearHL();setTimeout(()=>{if(alive()){ttsI++;ttsNext()}},ttsGapMs('p',hd,prevLen));return}
+  const c=chunks[k++],isLast=k>=chunks.length;prevLen=c.t.length;
   c.t=c.t.replace(/\u0001/g,'.');
-  ttsSay(ttsRuns(c.t),ttsGapMs(c.g,hd&&false,c.t.length),say,alive,ttsPros(c,first,hd));
+  const full=c.t+(c.keep||''),st={};
+  ttsHighlight(ctx,c);
+  ttsSay(ttsRuns(full),isLast?0:ttsGapMs(c.mk,false,c.t.length),say,alive,ttsPros(c,hd),(ev,rt)=>ttsWordHL(ev,full,rt,st));
  };
  say();
 }
 // ChatGPT-তে পাঠানোর সময় শোনা থামে; অনুবাদ পেস্ট হলে ঠিক সেই জায়গা থেকে আবার চলে
 function ttsHoldForGpt(){
  if(!ttsOn)return;
- ttsHeld=ttsI;ttsOn=false;ttsGen++;
+ ttsHeld=ttsI;ttsOn=false;ttsGen++;ttsClearHL();
  try{speechSynthesis.cancel()}catch(e){}
  const b=$('#ttsp');if(b)b.textContent='▶';
  toast('শোনা থামানো হয়েছে। ChatGPT-র অনুবাদ পেস্ট হলে আবার চলবে (বা ▶ চাপুন)',5000);
@@ -3433,9 +3521,9 @@ function ttsAfterGpt(jk,jp,idxs){
 let ttsSamp=0;
 function ttsSample(){
  try{speechSynthesis.cancel()}catch(e){}
- const my=++ttsSamp,txt=ttsClean('আজ আমরা মনের স্বাভাবিক অবস্থা নিয়ে আলোচনা করব (nature of mind)। এটাকে বলা হয় Rigpa। ২০২৬ সালে বইটি প্রকাশিত হয়, মোট 12টি অধ্যায়ে। তুমি কি এটা বুঝতে পেরেছ?');
- const chunks=ttsChunks(txt);let k=0,pe=true;
- const alive=()=>my===ttsSamp,say=()=>{if(!alive()||k>=chunks.length)return;const c=chunks[k++],f=pe;pe=c.g==='s';c.t=c.t.replace(/\u0001/g,'.');ttsSay(ttsRuns(c.t),ttsGapMs(c.g,false,c.t.length),say,alive,ttsPros(c,f,false))};
+ const my=++ttsSamp,txt=ttsClean('আজ আমরা মনের স্বাভাবিক অবস্থা নিয়ে আলোচনা করব (nature of mind)। এটাকে বলা হয় Rigpa; বাংলায় বলা যায়, মূল জ্ঞান। ২০২৬ সালে বইটি প্রকাশিত হয়, মোট 12টি অধ্যায়ে। তুমি কি এটা বুঝতে পেরেছ? দারুণ! এবার শুরু করা যাক…');
+ const chunks=ttsChunks(txt);let k=0;
+ const alive=()=>my===ttsSamp,say=()=>{if(!alive()||k>=chunks.length)return;const c=chunks[k++],isLast=k>=chunks.length;c.t=c.t.replace(/\u0001/g,'.');ttsSay(ttsRuns(c.t+(c.keep||'')),isLast?0:ttsGapMs(c.mk,false,c.t.length),say,alive,ttsPros(c,false))};
  setTimeout(say,80);
 }
 function ttsPron(sel,blk){
@@ -3469,7 +3557,10 @@ function ttsSettings(){
  +'<div style="margin:6px 0">গতি <input type="range" id="tsr" min="0.6" max="1.4" step="0.05" style="width:60%;vertical-align:middle"> <span id="tsrv"></span></div>'
  +'<div style="margin:6px 0">সুর (পিচ) <input type="range" id="tsp" min="0.8" max="1.2" step="0.05" style="width:60%;vertical-align:middle"> <span id="tspv"></span></div>'
  +'<div style="margin:6px 0">বিরতি <select id="tsg" class="gi" style="width:auto;display:inline-block"><option value="0">ছোট</option><option value="1">স্বাভাবিক</option><option value="2">লম্বা</option></select></div>'
+ +'<div style="margin:6px 0">পড়ার অংশ হাইলাইট <select id="tshl" class="gi" style="width:auto;display:inline-block"><option value="off">বন্ধ</option><option value="s">বাক্য</option><option value="sw">বাক্য + শব্দ</option></select><div style="font-size:12px;color:var(--mut)">বাক্য সবসময় দাগ পায়। শব্দ দাগ শুধু তখনই চলে, যখন ফোনের ইঞ্জিন শব্দের সংকেত পাঠায়, আর সেটা আনুমানিক। অনেক ফোনে এই সংকেত আসে না।</div></div>'
+ +'<details style="margin:8px 0"><summary><b>⏱ বিরতি নিজে ঠিক করুন (মিলিসেকেন্ড)</b></summary><div style="font-size:12px;color:var(--mut);margin:4px 0">১০০০ মিলিসেকেন্ড = ১ সেকেন্ড। খালি রাখলে "বিরতি" (ছোট/স্বাভাবিক/লম্বা) থেকে নেবে।</div><div id="tsgp" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px"></div><label style="display:block;margin:6px 0"><input type="checkbox" id="tsex"> ঠিক আমার দেওয়া সংখ্যাই চলুক (বাড়তি এদিক-ওদিক ছাড়া)</label><button id="tsgr">বিরতি ডিফল্টে ফিরুন</button></details>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tshm"> মানুষের মতো ওঠানামা (প্রশ্নে সুর ওঠা, বাক্যের শেষে নামা, শ্বাস নেওয়ার ফাঁক)</label>'
+ +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tspn"> দাঁড়ি, কমা, সেমিকোলন, প্রশ্নচিহ্ন আলাদা বিরতি ও সুরে পড়ুক (বন্ধ করলে ছোট-ছোট থামা কমে)</label>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsnw"> সংখ্যা কথায় পড়ুক (১২৩৪ → এক হাজার দুইশো চৌত্রিশ, সাল আলাদা নিয়মে)</label>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tse"> ইংরেজি শব্দ ইংরেজি কণ্ঠে পড়ুক'+(ttsEnV()?'':' (ফোনে ইংরেজি কণ্ঠ নেই)')+'</label>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tsb"> বন্ধনীর ইংরেজি বাদ দিয়ে পড়ুক, যেমন "রিগপা (Rigpa)"</label>'
@@ -3479,17 +3570,25 @@ function ttsSettings(){
  if(cur&&vs.some(v=>v.voiceURI===cur.voiceURI))$('#tsv').value=cur.voiceURI;
  $('#tsr').value=ttsRate;$('#tsrv').textContent=ttsRate.toFixed(2);
  $('#tsp').value=ttsPitch;$('#tspv').textContent=ttsPitch.toFixed(2);
- $('#tsg').value=String(ttsGapLv);$('#tse').checked=ttsEn;$('#tsb').checked=ttsBr;$('#tsnw').checked=ttsNW;$('#tshm').checked=ttsHum;
+ $('#tsg').value=String(ttsGapLv);$('#tse').checked=ttsEn;$('#tsb').checked=ttsBr;$('#tsnw').checked=ttsNW;$('#tshl').value=ttsHl;$('#tsex').checked=ttsExact;
+ {const G=[['c','কমা ( , )'],['s','সেমিকোলন ( ; )'],['o','কোলন ( : )'],['d','ড্যাশ ( — )'],['f','দাঁড়ি ( । . )'],['q','প্রশ্ন ( ? )'],['x','বিস্ময় ( ! )'],['e','তিন-ডট ( … )'],['n','চিহ্নহীন ছোট বিরতি'],['p','অনুচ্ছেদ শেষ']],box=$('#tsgp');
+  G.forEach(([k,lab])=>{const w=document.createElement('label');w.style.cssText='font-size:13px;display:block';w.append(lab+' ');const i=document.createElement('input');i.type='number';i.min='0';i.max='5000';i.step='10';i.className='gi';i.style.cssText='margin:2px 0;width:100%';i.value=Math.round(ttsBaseGap(k));i.placeholder=String((TTS_GAP[k]||TTS_GAP.n)[Math.max(0,Math.min(2,ttsGapLv))]);
+   i.onchange=()=>{const v=i.value.trim();if(v===''){delete ttsGapCustom[k]}else ttsGapCustom[k]=Math.max(0,Math.min(5000,+v||0));ls.set('ttsgp',JSON.stringify(ttsGapCustom))};
+   w.append(i);box.append(w)});}$('#tspn').checked=ttsPunc;$('#tshm').checked=ttsHum;
  $('#tsv').onchange=()=>{ls.set('ttsv',$('#tsv').value)};
  $('#tsr').oninput=()=>{ttsRate=+$('#tsr').value;ls.set('ttsr',String(ttsRate));$('#tsrv').textContent=ttsRate.toFixed(2);if($('#ttsr'))$('#ttsr').value=ttsRate};
  $('#tsp').oninput=()=>{ttsPitch=+$('#tsp').value;ls.set('ttsp',String(ttsPitch));$('#tspv').textContent=ttsPitch.toFixed(2)};
  $('#tsg').onchange=()=>{ttsGapLv=+$('#tsg').value;ls.set('ttsg',String(ttsGapLv))};
  $('#tse').onchange=()=>{ttsEn=$('#tse').checked;ls.set('ttse',ttsEn?'1':'0')};
  $('#tsb').onchange=()=>{ttsBr=$('#tsb').checked;ls.set('ttsbr',ttsBr?'1':'0')};
+ $('#tshl').onchange=()=>{ttsHl=$('#tshl').value;ls.set('ttshl',ttsHl);if(ttsHl==='off')ttsClearHL()};
+ $('#tsex').onchange=()=>{ttsExact=$('#tsex').checked;ls.set('ttsex',ttsExact?'1':'0')};
+ $('#tsgr').onclick=()=>{ttsGapCustom={};ls.set('ttsgp','{}');ttsSettings()};
+ $('#tspn').onchange=()=>{ttsPunc=$('#tspn').checked;ls.set('ttspn',ttsPunc?'1':'0')};
  $('#tsnw').onchange=()=>{ttsNW=$('#tsnw').checked;ls.set('ttsnw',ttsNW?'1':'0')};
  $('#tshm').onchange=()=>{ttsHum=$('#tshm').checked;ls.set('ttshm',ttsHum?'1':'0')};
  $('#tst').onclick=ttsSample;
- $('#tsres').onclick=()=>{['ttsv','ttsp','ttsg','ttse','ttsbr','ttsnw','ttshm'].forEach(k=>ls.set(k,''));ttsPitch=1;ttsGapLv=1;ttsEn=true;ttsBr=true;ttsNW=true;ttsHum=true;ttsSettings()};
+ $('#tsres').onclick=()=>{['ttsv','ttsp','ttsg','ttse','ttsbr','ttsnw','ttshm','ttspn','ttshl','ttsex'].forEach(k=>ls.set(k,''));ttsHl='sw';ttsExact=false;ttsPitch=1;ttsGapLv=1;ttsEn=true;ttsBr=true;ttsNW=true;ttsHum=true;ttsPunc=true;ttsSettings()};
  const L=$('#tssl'),subs=ttsSubs();
  if(!subs.length){L.textContent='এখনো কিছু নেই।';L.style.cssText='font-size:13px;color:var(--mut)'}
  subs.forEach(x=>{const r=document.createElement('div');r.style.cssText='display:flex;gap:6px;align-items:center;margin:4px 0;font-size:14px';const sp=document.createElement('span');sp.style.flex='1';sp.textContent=x.bn+' → '+x.en;const d=document.createElement('button');d.textContent='✕';d.onclick=()=>{ttsSubSave(ttsSubs().filter(y=>y.bn!==x.bn));ttsSettings()};r.append(sp,d);L.append(r)});
