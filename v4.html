@@ -3307,9 +3307,9 @@ function ttsCal(r,ts,t0,len,rate){
  if(ttsCalN%15===0)ls.set('ttscps',String(ttsCps1.toFixed(2)));
 }
 const TTS_MK={',':'c','،':'c',';':'s',':':'o','—':'d','–':'d','…':'e','।':'f','.':'f','?':'q','؟':'q','!':'x'};
-const TTS_GAP={c:[90,160,250],s:[200,320,480],o:[220,360,520],d:[150,260,380],e:[400,650,900],f:[260,420,650],q:[300,480,700],x:[260,420,650],n:[40,90,150],p:[500,900,1400]};
-const TTS_PT={c:0.015,s:0,o:0.02,d:0.01,e:-0.02,f:-0.05,q:0.09,x:0.06,n:0};
-const TTS_RT={c:1,s:1,o:0.97,d:1,e:0.94,f:0.97,q:0.98,x:1.04,n:1};
+const TTS_GAP={b:[60,110,170],c:[90,160,250],s:[200,320,480],o:[220,360,520],d:[150,260,380],e:[400,650,900],f:[260,420,650],q:[300,480,700],x:[260,420,650],n:[40,90,150],p:[500,900,1400]};
+const TTS_PT={b:0.008,c:0.015,s:0,o:0.02,d:0.01,e:-0.02,f:-0.05,q:0.09,x:0.06,n:0};
+const TTS_RT={b:1,c:1,s:1,o:0.97,d:1,e:0.94,f:0.97,q:0.98,x:1.04,n:1};
 function ttsChunks(t){
  t=t.replace(/([\d০-৯])\.([\d০-৯])/g,'$1\u0001$2');
  const out=[];
@@ -3325,6 +3325,7 @@ function ttsChunks(t){
    while((m=re.exec(body))){const x=m[1].trim();if(x)parts.push({t:x,mk:m[2]?(TTS_MK[m[2][0]]||'c'):'n'})}
   }else{const x=body.trim();if(x)parts.push({t:x,mk:'n'})}
   if(!parts.length)return;
+  if(tpOn('breath')&&ttsPunc)parts=parts.flatMap(p=>{const L=tpSplit(p.t);L[L.length-1].mk=p.mk;return L.map(q=>({t:q.t,mk:q.mk||'b'}))});
   const mg=[],MC=ttsMinClause();
   parts.forEach(p=>{
    if(mg.length&&mg[mg.length-1].t.length<MC){const q=mg[mg.length-1];q.t+=' '+p.t;q.mk=p.mk}else mg.push({t:p.t,mk:p.mk});
@@ -3347,15 +3348,150 @@ function ttsRuns(s){
  return r.length?r:[{t:s,en:false}];
 }
 const ttsJit=a=>ttsHum?(Math.random()*2-1)*a:0;
+// ================= প্রোসোডি ইঞ্জিন (বাক্য ধরে স্পিচ-নির্দেশ) =================
+// ফোনের ইঞ্জিন একেক টুকরোর গতি, সুর, জোর (volume) আর টুকরোর মাঝের থামা মানে। প্রতি বাক্যের নির্দেশ এই ভাষাতেই বানানো হয়।
+let TPcfg=(()=>{const d={m:1,emo:1,pause:1,para:1,qn:1,emph:1,breath:1,head:1,dlg:1};try{return{...d,...JSON.parse(ls.get('ttspe')||'{}')}}catch(e){return d}})();
+const tpOn=k=>!!(TPcfg.m&&TPcfg[k]);
+const TPW={
+ sad:'দুঃখ,কষ্ট,মৃত্যু,মারা গে,হারিয়ে,কান্না,কাঁদ,বেদনা,যন্ত্রণা,দুর্ভাগ্য,ব্যথা,শোক,অশ্রু,করুণ,বিষণ্ণ,হতাশ'.split(','),
+ joy:'আনন্দ,সুখ,খুশি,চমৎকার,দারুণ,অসাধারণ,সফল,জয়,উৎসব,হাসি,আশীর্বাদ,কল্যাণ,মুক্তি,প্রীতি'.split(','),
+ alarm:'সাবধান,সতর্ক,বিপদ,ভয়,ঝুঁকি,জরুরি,কখনোই,নিষেধ,ক্ষতি,বিপজ্জনক'.split(','),
+ anger:'রাগ,ক্রোধ,ঘৃণা,অন্যায়,অত্যাচার,বিদ্বেষ'.split(','),
+ calm:'শান্ত,প্রশান্তি,ধ্যান,করুণা,মৈত্রী,নীরব,স্থির,প্রশান্ত'.split(',')
+};
+const TPE={sad:[0.93,0.96,0.9,60],joy:[1.04,1.04,1,0],alarm:[1,1.03,1,40],anger:[1.05,1.02,1,0],calm:[0.94,0.99,0.95,60],excited:[1.05,1.05,1,0],neutral:[1,1,1,0]};
+const TP_EMO_BN={sad:'দুঃখ',joy:'আনন্দ',alarm:'সতর্কতা',anger:'রাগ',calm:'শান্ত',excited:'উচ্ছ্বাস',neutral:'সাধারণ'};
+const TP_CONJ=/^(কিন্তু|তবে|অথচ|যদিও|অতএব|তাই|সুতরাং|অর্থাৎ|অন্যদিকে|বরং|পক্ষান্তরে|তবুও|তারপর|এরপর)$/;
+const TP_BR=/^(এবং|ও|আর|বা|যে|যা|যাতে|যখন|যেখানে|কারণ|যেহেতু|তাহলে|তখন|আবার|কিন্তু|তবে|অথচ|যদিও|অর্থাৎ|বরং)$/;
+const TP_EMPH_W='অবশ্যই,কখনোই,সবচেয়ে,একমাত্র,সম্পূর্ণ,পুরোপুরি,মোটেই,নিশ্চয়ই,গুরুত্বপূর্ণ,অত্যন্ত,অবিলম্বে,সর্বদা,কেবল'.split(',');
+const TP_WH=/(^|\s)(কী|কে|কাকে|কার|কোথায়|কখন|কেন|কীভাবে|কিভাবে|কত|কোন|কোনটা|কতটা)(\s|\?|$)/;
+function tpEmotion(x,ex){
+ const sc={};let best='neutral',bv=0;
+ for(const k in TPW){sc[k]=0;TPW[k].forEach(w=>{if(x.includes(w))sc[k]++});if(sc[k]>bv){bv=sc[k];best=k}}
+ if(best==='neutral'&&ex)best='excited';
+ return best;
+}
+function tpMarkQuotes(x){
+ const f=(m,a)=>(a.length>=14&&/\s/.test(a))?'\u0002'+a+'\u0003':m;
+ return x.replace(/[“"]([^”"\n]{2,300})[”"]/g,f).replace(/‘([^’\n]{2,200})’/g,f).replace(/«([^»\n]{2,300})»/g,f);
+}
+function tpSplit(x){
+ if(!tpOn('breath')||ttsLat>0.35||x.length<75)return[{t:x,mk:null}];
+ const words=x.split(' ');let cands=[],pos=0;
+ words.forEach((w,i)=>{if(i>0&&TP_BR.test(w)&&pos>25&&x.length-pos>20)cands.push({i,pos});pos+=w.length+1});
+ let cut=null;const mid=x.length/2;
+ if(cands.length)cut=cands.reduce((a,b)=>Math.abs(a.pos-mid)<=Math.abs(b.pos-mid)?a:b);
+ else if(x.length>110){let p=0,best=null;words.forEach((w,i)=>{if(i>0&&p>25&&x.length-p>25&&(!best||Math.abs(p-mid)<Math.abs(best.pos-mid)))best={i,pos:p};p+=w.length+1});cut=best}
+ if(!cut)return[{t:x,mk:null}];
+ const L=tpSplit(words.slice(0,cut.i).join(' '));L[L.length-1].mk='b';
+ return [...L,...tpSplit(words.slice(cut.i).join(' '))];
+}
+function tpCtx(b,hd,raw0){
+ const dom=[...b.querySelectorAll('.tr b,.tr strong,.tr em,.tr i,.tr mark')].map(x=>x.textContent.trim()).filter(x=>x.length>1&&x.length<40);
+ return{hd,hdLvl:+((b.className.match(/\bh([1-6])\b/)||[])[1])||3,dlgPara:tpOn('dlg')&&/^\s*[—–]\s+/.test(raw0||''),domEmph:dom};
+}
+function tpEmphFor(text,ctx){
+ const list=[...(ctx.domEmph||[]),...TP_EMPH_W].sort((a,b)=>b.length-a.length);
+ for(const p of list){
+  const e=p.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  if(new RegExp('(^|[\\s,;:])'+e+'(?=$|[\\s,;:।?!])').test(text))return[p];
+ }
+ return[];
+}
+function tpAnnotate(chunks,ctx){
+ let inQ=false,qn=0,prev=null;
+ chunks.forEach(c=>{
+  let t=c.t;c.dq=false;c.dqStart=false;c.dqEnd=false;
+  if(/^\u0003/.test(t)){if(prev)prev.dqEnd=true;inQ=false;t=t.replace(/^\u0003/,'')}
+  const startsIn=inQ;
+  for(const ch of t){if(ch==='\u0002'){if(!inQ)c.dqStart=!startsIn;inQ=true;qn++}else if(ch==='\u0003'){inQ=false;c.dqEnd=true}}
+  c.dq=startsIn||t.includes('\u0002');c.dturn=qn;
+  c.t=t.replace(/[\u0002\u0003]/g,'').trim();prev=c;
+ });
+ for(let i=chunks.length-1;i>=0;i--)if(!chunks[i].t)chunks.splice(i,1);
+ if(!TPcfg.m){chunks.forEach(c=>{c.ins=null});return}
+ const by={};chunks.forEach(c=>{(by[c.si]=by[c.si]||[]).push(c)});
+ const sids=Object.keys(by).map(Number).sort((a,b)=>a-b),SN=sids.length;
+ sids.forEach((si,ix)=>{
+  const g=by[si],text=g.map(c=>c.t).join(' '),last=g[g.length-1];
+  const q=last.mk==='q'||/\?/.test(last.keep||''),ex=last.mk==='x'||/!/.test(last.keep||'');
+  const emo=tpOn('emo')?tpEmotion(text,ex):'neutral',E=TPE[emo]||TPE.neutral,wh=q&&TP_WH.test(text);
+  g.forEach((c,j)=>{
+   const I={r:1,p:1,v:1,after:0,qRise:null,emo,wh};
+   if(tpOn('emo')){I.r*=E[0];I.p*=E[1];I.v*=E[2];if(j===g.length-1)I.after+=E[3]}
+   if(tpOn('para')){if(ix===0){I.r*=0.985;I.p*=1.012}if(SN>1&&ix===SN-1){I.r*=0.965;I.p*=0.975}}
+   if(tpOn('qn')&&q&&c.mk==='q')I.qRise=wh?0.045:0.10;
+   if(tpOn('head')&&ctx.hd){const L=Math.min(6,ctx.hdLvl||3);I.r*=[1,0.86,0.89,0.92,0.94,0.94,0.94][L];I.p*=1+[0,0.06,0.05,0.04,0.03,0.03,0.03][L];I.v=1}
+   if(tpOn('dlg')&&(c.dq||ctx.dlgPara)){I.r*=1.02;I.p*=1+((c.dturn||0)%2?0.035:-0.035)}
+   c.ins=I;
+  });
+  if(tpOn('pause')&&g.length===1&&text.length<25)last.ins.after+=90;
+ });
+ chunks.forEach((c,n)=>{
+  if(!c.ins)return;
+  if(tpOn('pause')&&n>0&&chunks[n-1].ins&&TP_CONJ.test(c.t.split(' ')[0]))chunks[n-1].ins.after+=110;
+  if(tpOn('dlg')){if(c.dqStart&&n>0&&chunks[n-1].ins)chunks[n-1].ins.after+=120;if(c.dqEnd)c.ins.after+=160}
+  if(tpOn('emph'))c.emph=tpEmphFor(c.t,ctx);
+ });
+}
+const tpExtra=c=>(!ttsExact&&TPcfg.m&&c&&c.ins)?(c.ins.after||0):0;
+function tpParaExtra(blks,i,hd,lastC){
+ if(ttsExact||!TPcfg.m)return 0;
+ let e=tpExtra(lastC);
+ if(tpOn('head')){
+  const nx=blks[i+1];if(nx&&nx.classList.contains('hd'))e+=400;
+  if(hd){const L=Math.min(6,+((blks[i].className.match(/\bh([1-6])\b/)||[])[1])||3);e+=Math.round(ttsBaseGap('p')*[0,0.6,0.4,0.2,0.1,0.1,0.1][L])}
+ }
+ return e;
+}
+function tpEmphRuns(runs,c){
+ if(!tpOn('emph')||ttsLat>0.3||!c.emph||!c.emph.length)return runs;
+ const ph=c.emph[0],e=ph.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),re=new RegExp('(^|[\\s,;:])('+e+')(?=$|[\\s,;:।?!])');
+ const out=[];let done=false;
+ runs.forEach(r=>{
+  if(done||r.en){out.push(r);return}
+  const m=re.exec(r.t);if(!m){out.push(r);return}
+  const cut=m.index+m[1].length,a=r.t.slice(0,cut),b=r.t.slice(cut+ph.length);
+  if(a.trim())out.push({t:a,en:false});
+  out.push({t:ph,en:false,emph:true});
+  if(b.trim())out.push({t:b,en:false});
+  done=true;
+ });
+ return out;
+}
+function tpPreview(){
+ const blks=[...view.querySelectorAll('.blk')];
+ const b=view.querySelector('.blk.speak')||blks.find(x=>x.querySelector('.tr')&&x.querySelector('.tr').textContent.trim());
+ if(!b){toast('আগে অনুবাদ করা একটা পাতা খুলুন',3000);return}
+ const raw0=curText(b),raw=tpOn('dlg')?tpMarkQuotes(raw0):raw0,hd=b.classList.contains('hd');
+ const chunks=ttsChunks(ttsClean(raw));tpAnnotate(chunks,tpCtx(b,hd,raw0));
+ const w=document.createElement('div');w.style.cssText='position:fixed;inset:0;background:#000a;z-index:60;display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto';
+ w.innerHTML='<div style="background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px;width:100%;max-width:640px;max-height:90vh;overflow:auto"><b>🎭 এই অনুচ্ছেদের স্পিচ-নির্দেশ</b><div style="font-size:12px;color:var(--mut);margin:4px 0">প্রতিটি টুকরোর আবেগ, গতি×, সুর×, জোর, পরের বিরতি (মিলিসেকেন্ড বাড়তি)। প্রশ্ন ও সংলাপ আলাদা চিহ্নিত।</div><div id="tpr"></div><div class="tg" style="margin-top:8px"><button id="tpx">বন্ধ</button></div></div>';
+ document.body.append(w);
+ const box=w.querySelector('#tpr');
+ chunks.forEach((c,i)=>{
+  const I=c.ins,d=document.createElement('div');d.style.cssText='padding:6px 0;border-bottom:1px solid var(--bd);font-size:13px';
+  const tags=[];
+  if(I){tags.push(TP_EMO_BN[I.emo]||I.emo);tags.push('গতি×'+I.r.toFixed(2),'সুর×'+I.p.toFixed(2));if(I.v<1)tags.push('জোর '+I.v.toFixed(2));if(I.qRise!=null)tags.push(I.wh?'প্রশ্ন (কী/কেন)':'প্রশ্ন (হ্যাঁ/না)');if(I.after)tags.push('+'+I.after+'ms');}
+  if(c.mk==='b')tags.push('শ্বাস');if(c.dq)tags.push('সংলাপ');if(c.emph&&c.emph.length)tags.push('জোর: '+c.emph[0]);if(hd)tags.push('শিরোনাম');
+  const a=document.createElement('div');a.textContent=(i+1)+'. '+c.t+(c.keep||'');
+  const m=document.createElement('div');m.style.cssText='color:var(--mut);font-size:12px';m.textContent=tags.join(' · ')||'(ইঞ্জিন বন্ধ)';
+  d.append(a,m);box.append(d);
+ });
+ w.querySelector('#tpx').onclick=()=>w.remove();
+}
 function ttsPros(c,hd){
  // যতিচিহ্ন ভেদে আলাদা সুর: কমায় সুর হালকা ওপরে ধরা, দাঁড়িতে নামা, প্রশ্নে ওঠা, বিস্ময়ে জোর; বাক্যে এগোলে সুর ক্রমে একটু নামে
- let rate=ttsRate,pitch=ttsPitch;
+ let rate=ttsRate,pitch=ttsPitch,vol=1;
+ const I=c.ins,hdE=hd&&!(I&&tpOn('head'));
  if(ttsHum){
   const decl=Math.min(0.05,0.012*(c.i||0));
-  rate*=(TTS_RT[c.mk]||1)*(1+ttsJit(0.025))*(c.t.length<18?0.95:(c.t.length>90?1.03:1))*(hd?0.92:1);
-  pitch*=1+(TTS_PT[c.mk]||0)-decl+((c.i||0)===0?0.015:0)+(hd?0.04:0)+ttsJit(0.012);
- }
- return{rate:Math.max(0.5,Math.min(2,rate)),pitch:Math.max(0.6,Math.min(1.4,pitch))};
+  let ptv=(TTS_PT[c.mk]||0);if(I&&I.qRise!=null&&c.mk==='q')ptv=I.qRise;
+  rate*=(TTS_RT[c.mk]||1)*(1+ttsJit(0.025))*(c.t.length<18?0.95:(c.t.length>90?1.03:1))*(hdE?0.92:1);
+  pitch*=1+ptv-decl+((c.i||0)===0?0.015:0)+(hdE?0.04:0)+ttsJit(0.012);
+ }else if(I&&I.qRise!=null&&c.mk==='q')pitch*=1+I.qRise;
+ if(I){rate*=I.r;pitch*=I.p;vol=I.v}
+ return{rate:Math.max(0.5,Math.min(2,rate)),pitch:Math.max(0.6,Math.min(1.4,pitch)),vol:Math.max(0.5,Math.min(1,vol))};
 }
 const ttsBaseGap=mk=>{
  const c=ttsGapCustom[mk];
@@ -3432,7 +3568,8 @@ function ttsSay(runs,gap,done,alive,pr,bd){
   const u=new SpeechSynthesisUtterance(r.en?r.t:r.t.replace(/[0-9]/g,d=>BNDIG[+d]));
   const v=r.en?ttsEnV():ttsBn();
   if(v){u.voice=v;u.lang=v.lang}else u.lang=r.en?'en-IN':'bn-IN';
-  u.rate=pr.rate*(r.en?0.97:1);u.pitch=pr.pitch;
+  const pp=r.emph?{rate:pr.rate*0.92,pitch:Math.min(1.4,pr.pitch*1.07),vol:1}:pr;
+  u.rate=pp.rate*(r.en?0.97:1);u.pitch=pp.pitch;u.volume=pp.vol==null?1:pp.vol;
   const t0=performance.now();let ts=0;
   u.onstart=()=>{ts=performance.now();ttsLatNote((ts-t0)/1000)};
   u.onend=()=>{try{ttsCal(r,ts,t0,u.text.length,pr.rate*(r.en?0.97:1))}catch(e){}nx()};u.onerror=nx;
@@ -3495,12 +3632,15 @@ function ttsNext(){
   ttsStop();return;
  }
  const b=blks[ttsI];
- const t=b.querySelector('.tr')?ttsClean(curText(b)):'';
+ const raw0=b.querySelector('.tr')?curText(b):'';
+ const t=raw0?ttsClean(tpOn('dlg')?tpMarkQuotes(raw0):raw0):'';
  if(!t){ttsI++;ttsNext();return}
  const gen=++ttsGen,alive=()=>ttsOn&&gen===ttsGen,hd=b.classList.contains('hd');
  blks.forEach(x=>x.classList.remove('speak'));b.classList.add('speak');
  try{b.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
  const chunks=ttsChunks(t);let k=0,prevLen=0;
+ tpAnnotate(chunks,tpCtx(b,hd,raw0));
+ if(!chunks.length){ttsI++;ttsNext();return}
  let ctx=null;
  try{
   const trEl=b.querySelector('.tr');
@@ -3513,12 +3653,12 @@ function ttsNext(){
  }catch(e){ctx=null}
  const say=()=>{
   if(!alive())return;
-  if(k>=chunks.length){ttsClearHL();setTimeout(()=>{if(alive()){ttsI++;ttsNext()}},ttsGapMs('p',hd,prevLen));return}
+  if(k>=chunks.length){ttsClearHL();setTimeout(()=>{if(alive()){ttsI++;ttsNext()}},ttsGapMs('p',hd,prevLen)+tpParaExtra(blks,ttsI,hd,chunks[chunks.length-1]));return}
   const c=chunks[k++],isLast=k>=chunks.length;prevLen=c.t.length;
   c.t=c.t.replace(/\u0001/g,'.');
   const full=c.t+(c.keep||''),st={};
   ttsHighlight(ctx,c);
-  ttsSay(ttsRuns(full),isLast?0:ttsGapMs(c.mk,false,c.t.length),say,alive,ttsPros(c,hd),(ev,rt)=>ttsWordHL(ev,full,rt,st));
+  ttsSay(tpEmphRuns(ttsRuns(full),c),isLast?0:ttsGapMs(c.mk,false,c.t.length)+tpExtra(c),say,alive,ttsPros(c,hd),(ev,rt)=>ttsWordHL(ev,full,rt,st));
  };
  say();
 }
@@ -3595,9 +3735,10 @@ function ttsEtaSheet(){
 let ttsSamp=0;
 function ttsSample(){
  try{speechSynthesis.cancel()}catch(e){}
- const my=++ttsSamp,txt=ttsClean('আজ আমরা মনের স্বাভাবিক অবস্থা নিয়ে আলোচনা করব (nature of mind)। এটাকে বলা হয় Rigpa; বাংলায় বলা যায়, মূল জ্ঞান। ২০২৬ সালে বইটি প্রকাশিত হয়, মোট 12টি অধ্যায়ে। তুমি কি এটা বুঝতে পেরেছ? দারুণ! এবার শুরু করা যাক…');
+ const my=++ttsSamp,txt=ttsClean('আজ আমরা মনের স্বাভাবিক অবস্থা নিয়ে আলোচনা করব (nature of mind)। এটাকে বলা হয় Rigpa; বাংলায় বলা যায়, মূল জ্ঞান। সে বলল, “আমি অবশ্যই যাব, কিন্তু আজ নয়।” কষ্টের কথা মনে পড়লে মন ভারী হয়। ২০২৬ সালে বইটি প্রকাশিত হয়, মোট 12টি অধ্যায়ে। তুমি কি এটা বুঝতে পেরেছ? দারুণ! এবার শুরু করা যাক…');
  const chunks=ttsChunks(txt);let k=0;
- const alive=()=>my===ttsSamp,say=()=>{if(!alive()||k>=chunks.length)return;const c=chunks[k++],isLast=k>=chunks.length;c.t=c.t.replace(/\u0001/g,'.');ttsSay(ttsRuns(c.t+(c.keep||'')),isLast?0:ttsGapMs(c.mk,false,c.t.length),say,alive,ttsPros(c,false))};
+ tpAnnotate(chunks,{hd:false,hdLvl:3,dlgPara:false,domEmph:[]});
+ const alive=()=>my===ttsSamp,say=()=>{if(!alive()||k>=chunks.length)return;const c=chunks[k++],isLast=k>=chunks.length;c.t=c.t.replace(/\u0001/g,'.');ttsSay(tpEmphRuns(ttsRuns(c.t+(c.keep||'')),c),isLast?0:ttsGapMs(c.mk,false,c.t.length)+tpExtra(c),say,alive,ttsPros(c,false))};
  setTimeout(say,80);
 }
 function ttsPron(sel,blk){
@@ -3632,6 +3773,17 @@ function ttsSettings(){
  +'<div style="margin:6px 0">সুর (পিচ) <input type="range" id="tsp" min="0.8" max="1.2" step="0.05" style="width:60%;vertical-align:middle"> <span id="tspv"></span></div>'
  +'<div style="margin:6px 0">বিরতি <select id="tsg" class="gi" style="width:auto;display:inline-block"><option value="0">ছোট</option><option value="1">স্বাভাবিক</option><option value="2">লম্বা</option></select></div>'
  +'<div style="margin:6px 0">পড়ার অংশ হাইলাইট <select id="tshl" class="gi" style="width:auto;display:inline-block"><option value="off">বন্ধ</option><option value="s">বাক্য</option><option value="sw">বাক্য + শব্দ</option></select><div style="font-size:12px;color:var(--mut)">বাক্য সবসময় দাগ পায়। শব্দ দাগ শুধু তখনই চলে, যখন ফোনের ইঞ্জিন শব্দের সংকেত পাঠায়, আর সেটা আনুমানিক। অনেক ফোনে এই সংকেত আসে না।</div></div>'
+ +'<details style="margin:8px 0"><summary><b>🎭 প্রোসোডি ইঞ্জিন (আবেগ, জোর, শ্বাস)</b></summary><div style="font-size:12px;color:var(--mut);margin:4px 0;white-space:normal">প্রতি বাক্যের জন্য আলাদা "স্পিচ-নির্দেশ" (গতি, সুর, জোর, বিরতি) বানিয়ে সেই অনুযায়ী পড়ায়। ফোনের ইঞ্জিন শুধু টুকরো ধরে গতি, সুর আর জোর মানে, শব্দে শব্দে SSML নয়, তাই শব্দের জোর আলাদা ছোট টুকরো করে দেওয়া হয়। "ঠিক আমার সংখ্যাই চলুক" চালু থাকলে অর্থের বিরতি বন্ধ থাকে।</div>'
+ +'<label style="display:block;margin:4px 0"><input type="checkbox" id="pe_m"> <b>প্রোসোডি ইঞ্জিন চালু</b></label>'
+ +'<label style="display:block;margin:4px 0"><input type="checkbox" id="pe_emo"> বাক্যের আবেগ চেনা (দুঃখ, আনন্দ, সতর্কতা, রাগ, শান্ত)</label>'
+ +'<label style="display:block;margin:4px 0"><input type="checkbox" id="pe_pause"> অর্থ অনুযায়ী বিরতি (কিন্তু, তবে, অর্থাৎ-এর আগে; ছোট বাক্যের পরে)</label>'
+ +'<label style="display:block;margin:4px 0"><input type="checkbox" id="pe_para"> অনুচ্ছেদের সুর (শুরুতে একটু উঁচু, শেষে নেমে আসা)</label>'
+ +'<label style="display:block;margin:4px 0"><input type="checkbox" id="pe_qn"> প্রশ্নের সুর (কী/কেন-র প্রশ্নে কম, হ্যাঁ/না প্রশ্নে বেশি ওঠা)</label>'
+ +'<label style="display:block;margin:4px 0"><input type="checkbox" id="pe_emph"> গুরুত্বপূর্ণ শব্দে জোর (বইয়ে বোল্ড/ইটালিক শব্দ আর অবশ্যই, সবচেয়ে ইত্যাদি; ইঞ্জিন দ্রুত হলে)</label>'
+ +'<label style="display:block;margin:4px 0"><input type="checkbox" id="pe_breath"> লম্বা বাক্যে শ্বাসের মতো বিরতি</label>'
+ +'<label style="display:block;margin:4px 0"><input type="checkbox" id="pe_head"> শিরোনাম আলাদা ভঙ্গিতে (ধীর, গম্ভীর, আগে-পরে বিরতি)</label>'
+ +'<label style="display:block;margin:4px 0"><input type="checkbox" id="pe_dlg"> সংলাপ আলাদা ভঙ্গিতে (উদ্ধৃতি চিহ্নের ভেতরের কথা)</label>'
+ +'<div class="tg"><button id="pe_view">🎭 এই অনুচ্ছেদের নির্দেশনা দেখুন</button></div></details>'
  +'<details style="margin:8px 0"><summary><b>⏱ বিরতি নিজে ঠিক করুন (মিলিসেকেন্ড)</b></summary><div style="font-size:12px;color:var(--mut);margin:4px 0">১০০০ মিলিসেকেন্ড = ১ সেকেন্ড। খালি রাখলে "বিরতি" (ছোট/স্বাভাবিক/লম্বা) থেকে নেবে।</div><div id="tsgp" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 10px"></div><label style="display:block;margin:6px 0"><input type="checkbox" id="tsex"> ঠিক আমার দেওয়া সংখ্যাই চলুক (বাড়তি এদিক-ওদিক ছাড়া)</label><button id="tsgr">বিরতি ডিফল্টে ফিরুন</button></details>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tshm"> মানুষের মতো ওঠানামা (প্রশ্নে সুর ওঠা, বাক্যের শেষে নামা, শ্বাস নেওয়ার ফাঁক)</label>'
  +'<label style="display:block;margin:6px 0"><input type="checkbox" id="tspn"> দাঁড়ি, কমা, সেমিকোলন, প্রশ্নচিহ্ন আলাদা বিরতি ও সুরে পড়ুক (বন্ধ করলে ছোট-ছোট থামা কমে)</label>'
@@ -3645,7 +3797,7 @@ function ttsSettings(){
  $('#tsr').value=ttsRate;$('#tsrv').textContent=ttsRate.toFixed(2);
  $('#tsp').value=ttsPitch;$('#tspv').textContent=ttsPitch.toFixed(2);
  $('#tsg').value=String(ttsGapLv);$('#tse').checked=ttsEn;$('#tsb').checked=ttsBr;$('#tsnw').checked=ttsNW;$('#tshl').value=ttsHl;$('#tsex').checked=ttsExact;
- {const G=[['c','কমা ( , )'],['s','সেমিকোলন ( ; )'],['o','কোলন ( : )'],['d','ড্যাশ ( — )'],['f','দাঁড়ি ( । . )'],['q','প্রশ্ন ( ? )'],['x','বিস্ময় ( ! )'],['e','তিন-ডট ( … )'],['n','চিহ্নহীন ছোট বিরতি'],['p','অনুচ্ছেদ শেষ']],box=$('#tsgp');
+ {const G=[['b','শ্বাস নেওয়ার বিরতি'],['c','কমা ( , )'],['s','সেমিকোলন ( ; )'],['o','কোলন ( : )'],['d','ড্যাশ ( — )'],['f','দাঁড়ি ( । . )'],['q','প্রশ্ন ( ? )'],['x','বিস্ময় ( ! )'],['e','তিন-ডট ( … )'],['n','চিহ্নহীন ছোট বিরতি'],['p','অনুচ্ছেদ শেষ']],box=$('#tsgp');
   G.forEach(([k,lab])=>{const w=document.createElement('label');w.style.cssText='font-size:13px;display:block';w.append(lab+' ');const i=document.createElement('input');i.type='number';i.min='0';i.max='5000';i.step='10';i.className='gi';i.style.cssText='margin:2px 0;width:100%';i.value=Math.round(ttsBaseGap(k));i.placeholder=String((TTS_GAP[k]||TTS_GAP.n)[Math.max(0,Math.min(2,ttsGapLv))]);
    i.onchange=()=>{const v=i.value.trim();if(v===''){delete ttsGapCustom[k]}else ttsGapCustom[k]=Math.max(0,Math.min(5000,+v||0));ls.set('ttsgp',JSON.stringify(ttsGapCustom))};
    w.append(i);box.append(w)});}$('#tspn').checked=ttsPunc;$('#tshm').checked=ttsHum;
@@ -3655,6 +3807,8 @@ function ttsSettings(){
  $('#tsg').onchange=()=>{ttsGapLv=+$('#tsg').value;ls.set('ttsg',String(ttsGapLv))};
  $('#tse').onchange=()=>{ttsEn=$('#tse').checked;ls.set('ttse',ttsEn?'1':'0')};
  $('#tsb').onchange=()=>{ttsBr=$('#tsb').checked;ls.set('ttsbr',ttsBr?'1':'0')};
+ ['m','emo','pause','para','qn','emph','breath','head','dlg'].forEach(k=>{const el=$('#pe_'+k);el.checked=!!TPcfg[k];el.onchange=()=>{TPcfg[k]=el.checked?1:0;ls.set('ttspe',JSON.stringify(TPcfg))}});
+ $('#pe_view').onclick=tpPreview;
  $('#tshl').onchange=()=>{ttsHl=$('#tshl').value;ls.set('ttshl',ttsHl);if(ttsHl==='off')ttsClearHL()};
  $('#tsex').onchange=()=>{ttsExact=$('#tsex').checked;ls.set('ttsex',ttsExact?'1':'0')};
  $('#tsgr').onclick=()=>{ttsGapCustom={};ls.set('ttsgp','{}');ttsSettings()};
